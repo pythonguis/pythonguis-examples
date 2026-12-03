@@ -1,8 +1,8 @@
 import sys
 
-from PyQt5.QtGui import QGuiApplication
-from PyQt5.QtQml import QQmlApplicationEngine
-from PyQt5.QtCore import QTimer, QObject, pyqtSignal
+from PyQt6.QtGui import QGuiApplication
+from PyQt6.QtQml import QQmlApplicationEngine
+from PyQt6.QtCore import QTimer, QObject, pyqtSignal
 
 from time import strftime, localtime
 
