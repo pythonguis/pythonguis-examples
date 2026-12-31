@@ -1,12 +1,12 @@
 # Doughnut — An exchange rate tracker for people nuts about dough, in PyQt.
 
-This is a simple currency exchange rate tracker implemented in PyQt, using the [fixer.io](http://fixer.io) API
-for data. The default setup shows currency data for the preceding 180 days.
+This is a simple currency exchange rate tracker implemented in PyQt, using European Central Bank reference
+rates from the [AllRatesToday](https://allratestoday.com) API. The default setup shows currency data for the preceding
+180 days.
 
 ![Doughnut](screenshot-currency1.jpg)
 
-Data is loaded progressively, with increasing resolution. Currency rates for a given date are shown in the right
-hand panel and updated to follow the position of the mouse.
+Currency rates for a given date are shown in the right hand panel and updated to follow the position of the mouse.
 
 ![Doughnut](screenshot-currency2.jpg)
 
@@ -18,13 +18,9 @@ which covers everything you need to know to start building your own applications
 
 ### Data handling
 
-The interface presents a tracking plot (using PyQtGraph) of rates over the past 180 days. Since we don't want to
-spam a free service, requests to the API are rate-limited to 1-per-second, giving a full-data-load time of 180s (3 min).
-
-To avoid waiting each time, we use `requests_cache` which uses a local sqlite database to store the result of recent
-requests. The requests for data use a progressive 'search' approach: where there is a gap in the data, the middle
-point is filled first, and it prefers to load the most recent timepoints first. This means the whole plot gradually
-increases in resolution over time, rather than working backwards only.
+The interface presents a tracking plot (using PyQtGraph) of rates over the past 180 days. All days are loaded with a
+single request, so we don't spam a free service. There are no rates for weekends and holidays, so the last available
+rate is used for those days.
 
 ### Conversions
 

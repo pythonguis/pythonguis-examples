@@ -1,10 +1,9 @@
-# Base currency is used to retrieve rates from fixer.io.
+# Base currency is used to retrieve rates from the API.
 # If we change currency we re-request, though it would
 # be possible to calculate any rates *through* the base.
 DEFAULT_BASE_CURRENCY = "EUR"
 DEFAULT_DISPLAY_CURRENCIES = [
     "CAD",
-    "CYP",
     "AUD",
     "USD",
     "EUR",
@@ -13,6 +12,9 @@ DEFAULT_DISPLAY_CURRENCIES = [
     "SGD",
 ]
 HISTORIC_DAYS_N = 180
+
+# European Central Bank reference rates, no API key needed.
+API_URL = "https://allratestoday.com/api/compat/exchangerate-host/timeseries"
 
 # Colour sets.
 BREWER12PAIRED = [

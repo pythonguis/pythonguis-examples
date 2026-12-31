@@ -1,5 +1,4 @@
 import sys
-import time
 import traceback
 from collections import defaultdict
 from datetime import date, datetime, timedelta
@@ -90,22 +89,30 @@ class UpdateWorker(QRunnable):
     def run(self):
         try:
             today = date.today()
-            total_requests = len(DATE_REQUEST_OFFSETS)
+            total_days = len(DATE_REQUEST_OFFSETS)
+
+            # Request all days at once, with an extra week so there is always
+            # an earlier rate to use if the first day is a weekend or holiday.
+            start = today - timedelta(days=constants.HISTORIC_DAYS_N + 7)
+            r = requests.get(
+                constants.API_URL,
+                params={
+                    "base": self.base_currency,
+                    "start_date": start.isoformat(),
+                    "end_date": today.isoformat(),
+                },
+            )
+            r.raise_for_status()
+            history = r.json()["rates"]
 
             for n, offset in enumerate(DATE_REQUEST_OFFSETS, 1):
-                when = today - timedelta(days=offset)
-                url = "http://api.fixer.io/{}".format(when.isoformat())
-                r = requests.get(url, params={"base": self.base_currency})
-                r.raise_for_status()
-                data = r.json()
-                rates = data["rates"]
+                when = (today - timedelta(days=offset)).isoformat()
+                # There are no rates for weekends and holidays, use the last one.
+                rates = dict(history[max(day for day in history if day <= when)])
                 rates[self.base_currency] = 1.0
 
                 self.signals.data.emit(offset, rates)
-                self.signals.progress.emit(int(100 * n / total_requests))
-
-                if not r.from_cache:
-                    time.sleep(1)  # Don't be rude.
+                self.signals.progress.emit(int(100 * n / total_days))
 
                 if self.is_interrupted:
                     break
